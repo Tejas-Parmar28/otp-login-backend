@@ -29,6 +29,42 @@ app.post("/send-otp", async (req, res) => {
   }
 });
 
+app.post("/send-whatsapp-otp", async (req, res) => {
+  const { mobile } = req.body;
+
+  try {
+    const response = await fetch(
+      "https://adminapis.backendprod.com/lms_campaign/api/whatsapp/template/1vyr63f7gt/process",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          receiver: mobile,
+          values: {
+            "1": "123456", // OTP or dynamic value
+          },
+        }),
+      }
+    );
+
+    const data = await response.json();
+
+    return res.json({
+      success: true,
+      providerResponse: data,
+    });
+  } catch (error) {
+    console.error("WhatsApp OTP error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "WhatsApp OTP failed",
+    });
+  }
+});
+
+
 
 const jwt = require("jsonwebtoken");
 
